@@ -17,7 +17,7 @@
       justify-content: center;
       background:
         linear-gradient(rgba(0, 0, 0, .55), rgba(0, 0, 0, .55)),
-        url('fondo.gif') center / cover #0e0e12;
+        url('gato.gif') center / cover #0e0e12;
     }
     h1 {
       font-size: 56px;
@@ -69,20 +69,25 @@
   <div id="info">TTT · Mapa: <span id="map">…</span></div>
   <div id="bar"><div id="fill"></div></div>
   <div id="status">Conectando…</div>
-  <audio id="music" src="musica.mp3" autoplay loop></audio>
-  <div id="mute">🔊</div>
+  <audio id="music" src="musica.mp3" loop></audio>
+  <div id="mute">🔇</div>
   <div id="dbg"></div>
 
   <script>
+    var BASE_VOLUME = 0.25;   // 0 = mudo, 1 = máximo
+
     var total = 0;
     var music = document.getElementById('music');
     var dbg = document.getElementById('dbg');
+    var muteBtn = document.getElementById('mute');
+
+    music.volume = BASE_VOLUME;
 
     window.GameDetails = function (servername, serverurl, mapname, maxplayers, steamid, gamemode, volume, language) {
       document.getElementById('name').textContent = servername;
       document.getElementById('map').textContent = mapname;
       if (typeof volume === 'number') {
-        music.volume = Math.max(0, Math.min(1, volume));
+        music.volume = BASE_VOLUME * Math.max(0, Math.min(1, volume));
       }
     };
 
@@ -100,19 +105,41 @@
       document.getElementById('status').textContent = s;
     };
 
+    function startMusic() {
+      music.muted = false;
+      var p = music.play();
+      if (p) {
+        p.then(function () {
+          muteBtn.textContent = '🔊';
+          dbg.textContent = '';
+        }).catch(function () {
+          muteBtn.textContent = '🔇';
+          dbg.textContent = 'Haz clic para activar la música';
+        });
+      }
+    }
+
     music.addEventListener('error', function () {
       dbg.textContent = 'Error al cargar la música';
     });
 
-    var p = music.play();
-    if (p) {
-      p.catch(function (e) {
-        dbg.textContent = 'Audio bloqueado: ' + e.name;
-      });
-    }
+    startMusic();
 
-    document.getElementById('mute').addEventListener('click', function () {
-      music.play();
+    ['click', 'keydown'].forEach(function (ev) {
+      document.addEventListener(ev, function once() {
+        if (music.paused) {
+          startMusic();
+        }
+        document.removeEventListener(ev, once);
+      });
+    });
+
+    muteBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (music.paused) {
+        startMusic();
+        return;
+      }
       music.muted = !music.muted;
       this.textContent = music.muted ? '🔇' : '🔊';
     });
