@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cargando…</title>
+<style>
+  html,body{margin:0;height:100%;color:#fff;font-family:Arial,sans-serif}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;
+       background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),url('gato.gif') center/cover #0e0e12}
+  h1{font-size:56px;margin:0 0 8px}
+  #info{opacity:.8;margin-bottom:28px}
+  #bar{width:420px;height:10px;background:rgba(255,255,255,.2);border-radius:5px;overflow:hidden}
+  #fill{width:0;height:100%;background:#4fc3f7;transition:width .3s}
+  #status{margin-top:12px;font-size:14px;opacity:.8}
+  #mute{position:fixed;right:16px;bottom:16px;padding:8px 14px;background:rgba(0,0,0,.5);
+        border:1px solid #888;border-radius:6px;cursor:pointer}
+</style>
+</head>
+<body>
+<h1 id="name">NOMBRE DEL SERVIDOR</h1>
+<div id="info">TTT · Mapa: <span id="map">…</span></div>
+<div id="bar"><div id="fill"></div></div>
+<div id="status">Conectando…</div>
+<audio id="music" src="musica.mp3" autoplay loop></audio>
+<div id="mute">🔊</div>
+<script>
+var total = 0, music = document.getElementById('music');
+
+window.GameDetails = function(servername, serverurl, mapname, maxplayers, steamid, gamemode, volume, language) {
+  document.getElementById('name').textContent = servername;
+  document.getElementById('map').textContent = mapname;
+  if (typeof volume === 'number') music.volume = Math.max(0, Math.min(1, volume));
+};
+window.SetFilesTotal = function(t) { total = t; };
+window.SetFilesNeeded = function(n) {
+  if (total > 0) document.getElementById('fill').style.width = ((total - n) / total * 100) + '%';
+};
+window.SetStatusChanged = function(s) { document.getElementById('status').textContent = s; };
+
+document.getElementById('mute').onclick = function() {
+  music.muted = !music.muted;
+  this.textContent = music.muted ? '🔇' : '🔊';
+};
+</script>
+</body>
+</html>
